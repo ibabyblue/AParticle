@@ -1,16 +1,12 @@
 package com.ibabyblue.aparticle.internal
 
-import android.app.Activity
-import android.widget.FrameLayout
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import com.ibabyblue.aparticle.AParticleView
 import com.ibabyblue.aparticle.ParticleEffect
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -20,25 +16,6 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SnowRenderingTest {
-    @Test
-    fun viewCancelsPendingAndLoadingSnowIndependently() {
-        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-        val root = FrameLayout(activity)
-        activity.setContentView(root)
-        val view = AParticleView(activity)
-        root.addView(view)
-        val records = AParticleView::class.java.getDeclaredField("records")
-            .apply { isAccessible = true }.get(view) as Map<*, *>
-        val first = view.play(ParticleEffect.twinklingSnow())
-        view.play(ParticleEffect.perspectiveSnow())
-        assertTrue(records.size == 2)
-        view.stop(first)
-        assertTrue(records.size == 1)
-        view.layout(0, 0, 240, 400)
-        root.removeView(view)
-        assertTrue(records.isEmpty())
-    }
-
     @Test
     fun maximumPerspectiveFieldDrawsOnlyWhiteSnow() {
         val resources = RuntimeEnvironment.getApplication().resources

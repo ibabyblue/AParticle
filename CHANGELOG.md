@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 - 2026-12-02
+
+- Breaking API removal: use the Compose `AParticle` entry point. The imperative View and playback handle have been removed.
+
 ## 0.3.0 - 2026-11-27
 
 - Add continuous twinkling and white perspective snowfall to the Compose and View APIs, matching IParticle 0.5.1.

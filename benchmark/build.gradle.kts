@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ibabyblue.aparticle.benchmark"
+    namespace = "com.ibabyblue.aparticle"
     compileSdk = 36
     defaultConfig {
         applicationId = "com.ibabyblue.aparticle.benchmark"
@@ -23,6 +23,7 @@ android {
     // Compile the actual library sources, including internal rendering seams, into a
     // non-debuggable standalone harness. No copied implementation or test double.
     sourceSets.getByName("main").java.srcDir("../aparticle/src/main/kotlin")
+    sourceSets.getByName("main").res.srcDir("../aparticle/src/main/res")
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

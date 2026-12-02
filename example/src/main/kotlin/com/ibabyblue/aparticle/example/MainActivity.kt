@@ -28,8 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import com.ibabyblue.aparticle.AParticleView
 import com.ibabyblue.aparticle.CelebrationConfiguration
 import com.ibabyblue.aparticle.AParticle
 import com.ibabyblue.aparticle.AtmosphereConfiguration
@@ -146,13 +144,12 @@ private fun ParticleDemo(onCelebration: () -> Unit) {
     }
 }
 
-/** Preview both native adapters on light/dark backgrounds and with optional dimming. */
+/** Preview the celebration effect on light/dark backgrounds and with optional dimming. */
 @Composable
 private fun CelebrationDemo(onBack: () -> Unit) {
     var trigger by remember { mutableIntStateOf(0) }
     var light by remember { mutableStateOf(false) }
     var backdrop by remember { mutableStateOf(true) }
-    var useView by remember { mutableStateOf(false) }
     val effect = ParticleEffect.celebration(CelebrationConfiguration(if (backdrop) 0.25f else 0f))
     MaterialTheme(colorScheme = if (light) androidx.compose.material3.lightColorScheme()
         else androidx.compose.material3.darkColorScheme()) {
@@ -172,30 +169,12 @@ private fun CelebrationDemo(onBack: () -> Unit) {
                     Text("Backdrop 25% (next play)", Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
                     Switch(backdrop, onCheckedChange = { backdrop = it })
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Android View adapter", Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
-                    Switch(useView, onCheckedChange = { useView = it })
-                }
                 Text("Tap again to restart. With system animations off, twelve stationary stars fade gently.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 Button(onClick = { trigger += 1 }, modifier = Modifier.fillMaxWidth()) { Text("Play celebration") }
                 Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Other effects") }
             }
-            if (useView) {
-                AndroidView(
-                    factory = { context -> AParticleView(context).apply { tag = trigger } },
-                    modifier = Modifier.matchParentSize(),
-                    onRelease = { it.stopAll() },
-                    update = { view ->
-                        if (view.tag != trigger) {
-                            view.tag = trigger
-                            view.play(effect)
-                        }
-                    },
-                )
-            } else {
-                AParticle(effect, trigger, Modifier.matchParentSize())
-            }
+            AParticle(effect, trigger, Modifier.matchParentSize())
         }
     }
 }

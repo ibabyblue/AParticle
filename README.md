@@ -1,6 +1,6 @@
 # AParticle
 
-面向 Jetpack Compose 与 Android View 的原生粒子动画 AAR，参考 iOS
+面向 Jetpack Compose 的原生粒子动画 AAR，参考 iOS
 `IParticle` 的行为契约，并使用 Android 自己的 Canvas、生命周期和动画缩放机制实现。
 
 当前包含三类效果：
@@ -9,7 +9,7 @@
 - `atmosphere`：透明的持续氛围层，包含漂移星光、边缘气泡和呼吸式玫红光晕。
 - `celebration`：流星沿曲线入场、主爆炸与局部二次爆炸、持续运动的闪烁星星，4.2 秒后结束。
 
-Compose 与 View 共用确定性粒子规划和物理模拟，但各自拥有原生状态入口。
+粒子规划与物理模拟独立于 Compose 播放状态。
 画布按当前布局区域自适应，不要求业务计算屏幕坐标。
 
 ## 工程要求
@@ -36,7 +36,7 @@ dependencyResolutionManagement {
 然后添加依赖（Mira 使用相同坐标）：
 
 ```kotlin
-implementation("com.github.ibabyblue:AParticle:0.3.0")
+implementation("com.github.ibabyblue:AParticle:0.3.1")
 ```
 
 本地验证或发布到 Maven Local：
@@ -45,7 +45,7 @@ implementation("com.github.ibabyblue:AParticle:0.3.0")
 ./gradlew :aparticle:publishToMavenLocal
 ```
 
-Maven Local 使用 `io.github.ibabyblue:aparticle:0.3.0`，消费时需要 `mavenLocal()`。
+Maven Local 使用 `io.github.ibabyblue:aparticle:0.3.1`，消费时需要 `mavenLocal()`。
 该坐标不代表已发布到 Maven Central。
 
 ### 从 0.1.x 升级
@@ -140,29 +140,6 @@ Box {
 
 使用 `0.2.0` 或更新版本即可调用该 API。
 
-## Android View
-
-`AParticleView` 使用命令式播放句柄，适合 XML 或传统 View 页面：
-
-```kotlin
-val particleView = AParticleView(context)
-container.addView(
-    particleView,
-    FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT),
-)
-
-val playback = particleView.play(ParticleEffect.riseAndBurst())
-particleView.stop(playback)
-particleView.stopAll()
-```
-
-庆祝效果也支持 `particleView.play(ParticleEffect.celebration(CelebrationConfiguration(0.25f)))`。
-同一 View 中的新庆祝替换旧庆祝，旧句柄不能停止新的播放；其他效果保留原有并发语义。
-`play`、`stop`、`stopAll` 需在主线程调用。
-
-View 本身不可点击、不可聚焦，`onTouchEvent` 始终返回 `false`。`stop` 对未知、已结束或
-已停止的句柄安全无效。
-
 ## 配置与行为
 
 `RiseAndBurstConfiguration` 默认行为：
@@ -190,7 +167,7 @@ View 本身不可点击、不可聚焦，`onTouchEvent` 始终返回 `false`。`
 
 - 画布尺寸为 0 时保留播放请求，直到获得有效布局。
 - 尺寸变化超过 1px 时清理旧的短时路径；氛围使用相同随机种子重建。
-- View 脱离窗口或窗口不可见时清理；Compose 离开 STARTED 生命周期时清理。
+- Compose 离开 STARTED 生命周期时清理。
 - 系统 animator duration scale 变为 0 时清理已有动画；`riseAndBurst` / `atmosphere` 的新请求安全无效。
 - `celebration` 在动画缩放为 0 时使用 12 颗静止星星，和可选遮罩一起在 0.8 秒内淡入淡出。
 - 庆祝效果在尺寸归零、明显变更、动画偏好变化时清理；无有效初始布局时只保留最新庆祝请求。
@@ -199,7 +176,7 @@ View 本身不可点击、不可聚焦，`onTouchEvent` 始终返回 `false`。`
 
 ## Example 与验证
 
-`example` 默认展示庆祝预览：可重播、切换深浅背景、切换 25% 遮罩及 Compose / View 适配器。
+`example` 默认展示庆祝预览：可重播、切换深浅背景、切换 25% 遮罩。
 “Other effects” 页面保留形状选择、快速并发触发和持续氛围开关。
 
 ```bash
@@ -224,7 +201,6 @@ View 本身不可点击、不可聚焦，`onTouchEvent` 始终返回 `false`。`
 `ParticleEffect.twinklingSnow()` 绘制细雪与独立闪烁的星光，星光周期为 5.628 秒。
 `ParticleEffect.perspectiveSnow(amount = 500, speed = 0.9f)` 绘制向前飘落的白雪与六臂雪晶。
 Compose 使用 `AParticle(effect, trigger = isVisible, modifier = Modifier.fillMaxSize())` 控制播放。
-Android View 使用 `val playback = view.play(effect)` 开始，使用 `view.stop(playback)` 停止。
 
 ## License
 

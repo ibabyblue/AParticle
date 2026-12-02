@@ -1,6 +1,6 @@
 package com.ibabyblue.aparticle
 
-/** A shape drawn by AParticle's Compose and Android View renderers. */
+/** A shape drawn by AParticle’s Compose renderer. */
 public sealed interface ParticleShape {
     /** A filled heart. */
     public data object Heart : ParticleShape

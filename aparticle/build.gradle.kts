@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.ibabyblue"
-version = "0.3.0"
+version = "0.3.1"
 
 android {
     namespace = "com.ibabyblue.aparticle"
@@ -60,7 +60,7 @@ afterEvaluate {
                 artifactId = "aparticle"
                 pom {
                     name = "AParticle"
-                    description = "Native particle animations for Jetpack Compose and Android Views."
+                    description = "Native particle animations for Jetpack Compose."
                     url = "https://github.com/ibabyblue/AParticle"
                     licenses {
                         license {
